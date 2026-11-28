@@ -82,7 +82,7 @@ const GroupsPageClient = ({
 
   return (
     <>
-      <GroupToolbar readOnly={readOnly} />
+      <GroupToolbar count={groups.length} readOnly={readOnly} />
       <GroupList groups={groups} readOnly={readOnly} />
     </>
   );

@@ -4,7 +4,6 @@ import { AppBar, styled } from "@mui/material";
 import { Toolbar as MuiToolbar } from "@mui/material";
 import Logo from "./Logo";
 import MainNavigation from "./MainNavigation";
-import NavigationMenu from "./NavigationMenu";
 import UserMenu from "./UserMenu";
 import OfflineIndicator from "@/components/Offline/OfflineIndicator";
 import { Snob } from "@/types/snob";
@@ -21,10 +20,9 @@ export const Toolbar = styled(MuiToolbar)(() => ({
 
 const HeaderBar = ({ snob }: { snob: Snob }) => {
   return (
-    <AppBar position="sticky">
+    <AppBar position="sticky" elevation={0}>
       <Toolbar>
-        <HeaderItemsWrapper>
-          <NavigationMenu />
+        <HeaderItemsWrapper sx={{ alignSelf: "stretch" }}>
           <Logo />
           <MainNavigation />
         </HeaderItemsWrapper>

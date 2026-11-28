@@ -1,4 +1,3 @@
-import PageContainer from "@/components/Page/PageContainer";
 import GroupsPageClient from "@/components/Group/GroupsPageClient";
 import { getCurrentUserGroups } from "@/server/utils/group/get-current-user-groups";
 import { OFFLINE_ENABLED } from "@/config/offline";
@@ -17,11 +16,7 @@ const Page = async () => {
     if (!OFFLINE_ENABLED) throw error;
   }
 
-  return (
-    <PageContainer>
-      <GroupsPageClient serverGroups={groups} />
-    </PageContainer>
-  );
+  return <GroupsPageClient serverGroups={groups} />;
 };
 
 export default Page;

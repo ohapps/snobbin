@@ -4,20 +4,16 @@ import { useEffect, useState } from "react";
 import {
   Box,
   Button,
-  Card,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Divider,
-  List,
-  ListItem,
-  ListItemText,
   Typography,
-  styled,
 } from "@mui/material";
+import DeleteIcon from "@mui/icons-material/DeleteOutline";
+import SectionCard from "@/components/Card/SectionCard";
 import { useSnackbar } from "notistack";
 import { OFFLINE_ENABLED } from "@/config/offline";
 import { clearOfflineData } from "@/data/local/clear";
@@ -36,16 +32,13 @@ const STORAGE_UNAVAILABLE_ERRORS = new Set([
   "InvalidStateError",
 ]);
 
-const Section = styled(Card)(({ theme }) => ({
-  maxWidth: theme.breakpoints.values.sm,
-  marginTop: theme.spacing(2),
-  marginLeft: "auto",
-  marginRight: "auto",
-}));
-
-const Title = styled(Typography)(({ theme }) => ({
-  padding: theme.spacing(2),
-}));
+/** One label/value line in the summary list. */
+const Stat = ({ label, value }: { label: string; value: React.ReactNode }) => (
+  <Box sx={{ display: "contents" }}>
+    <dt>{label}</dt>
+    <dd>{value}</dd>
+  </Box>
+);
 
 const OfflineDataSettings = () => {
   const { online } = useConnectivity();
@@ -154,60 +147,95 @@ const OfflineDataSettings = () => {
 
   return (
     <>
-      <Section>
-        <Title variant="h6">Offline data</Title>
-        <Divider />
-        <Box padding={2} display="flex" flexDirection="column" gap={1.5}>
-          <Box display="flex" justifyContent="space-between">
-            <Typography>Storage used</Typography>
-            <Typography color="text.secondary">
-              {usageBytes === null ? "—" : formatBytes(usageBytes)}
-            </Typography>
+      <SectionCard title="Offline data">
+        <Box
+          component="dl"
+          sx={{
+            m: 0,
+            display: "grid",
+            gridTemplateColumns: "1fr auto",
+            rowGap: 0.75,
+            fontSize: 14,
+            "& dt": { color: "text.secondary" },
+            "& dd": { m: 0, textAlign: "right" },
+          }}
+        >
+          <Stat
+            label="Storage used"
+            value={usageBytes === null ? "—" : formatBytes(usageBytes)}
+          />
+          <Stat
+            label="Last synced"
+            value={formatRelativeTime(lastSynced ?? null)}
+          />
+          <Stat label="Groups on this device" value={syncStates.length} />
+        </Box>
+        {loadError && (
+          <Typography
+            variant="caption"
+            color="error"
+            component="p"
+            sx={{ mt: 1 }}
+          >
+            Could not read offline data: {loadError}
+          </Typography>
+        )}
+        {syncStates.length > 0 && (
+          <Box
+            component="ul"
+            sx={{ listStyle: "none", m: 0, mt: 1.5, mx: -2, p: 0 }}
+          >
+            {syncStates.map((state) => (
+              <Box
+                component="li"
+                key={state.groupId}
+                sx={{ px: 2, py: 1, borderTop: "1px solid #edf3f8" }}
+              >
+                <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>
+                  {state.name}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {state.complete ? "Complete" : "Partial"}
+                  {state.totalItems ? ` · ${state.totalItems} items` : ""}
+                  {" · "}
+                  {formatRelativeTime(state.lastSyncedAt)}
+                </Typography>
+              </Box>
+            ))}
           </Box>
-          <Box display="flex" justifyContent="space-between">
-            <Typography>Last synced</Typography>
-            <Typography color="text.secondary">
-              {formatRelativeTime(lastSynced ?? null)}
-            </Typography>
-          </Box>
-          <Box display="flex" justifyContent="space-between">
-            <Typography>Mirrored groups</Typography>
-            <Typography color="text.secondary">{syncStates.length}</Typography>
-          </Box>
-          {loadError && (
-            <Typography variant="caption" color="error">
-              Could not read offline data: {loadError}
-            </Typography>
-          )}
-          {syncStates.length > 0 && (
-            <List dense disablePadding>
-              {syncStates.map((state) => (
-                <ListItem key={state.groupId} disablePadding sx={{ py: 0.25 }}>
-                  <ListItemText
-                    primaryTypographyProps={{ variant: "body2" }}
-                    secondaryTypographyProps={{ variant: "caption" }}
-                    primary={state.name}
-                    secondary={`${state.complete ? "Complete" : "Partial"}${
-                      state.totalItems ? ` · ${state.totalItems} items` : ""
-                    } · ${formatRelativeTime(state.lastSyncedAt)}`}
-                  />
-                </ListItem>
-              ))}
-            </List>
-          )}
+        )}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 1,
+            mt: 1.5,
+            mx: -2,
+            px: 2,
+            pt: 1.5,
+            borderTop: "1px solid #edf3f8",
+          }}
+        >
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ flex: "1 1 220px" }}
+          >
+            Removes cached groups, items, rankings, and images from this device.
+            {online ? "" : " You'll need to be online again to re-sync."}
+          </Typography>
           <Button
-            variant="outlined"
             color="warning"
+            startIcon={<DeleteIcon />}
             onClick={() => setShowClearConfirm(true)}
+            sx={{ borderRadius: 5, textTransform: "none", flex: "none" }}
           >
             Clear offline data
           </Button>
-          <Typography variant="caption" color="text.secondary">
-            Removes cached groups, items, rankings, and images for this device.
-            {online ? "" : " You'll need to be online again to re-sync."}
-          </Typography>
         </Box>
-      </Section>
+      </SectionCard>
 
       <Dialog
         open={showClearConfirm}

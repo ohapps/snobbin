@@ -1,22 +1,8 @@
+import { Box, LinearProgress, Typography } from "@mui/material";
 import { SnobGroup, SnobGroupAttributeSummary } from "@/types/snobGroup";
-import {
-  Box,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Typography,
-  styled,
-} from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import SectionCard from "@/components/Card/SectionCard";
 
-export const AttributeTitle = styled(Typography)(({ theme }) => ({
-  fontWeight: theme.typography.fontWeightBold,
-}));
-
-export const AttributeValue = styled(Typography)(({ theme }) => ({
-  fontWeight: theme.typography.fontWeightLight,
-  fontSize: theme.typography.body2.fontSize,
-}));
+const TOP_COUNT = 5;
 
 const GroupAttributeSummary = ({
   group,
@@ -32,31 +18,63 @@ const GroupAttributeSummary = ({
           attr.attributeId === attributeId && Boolean(attr.attributeValue),
       )
       .sort((a, b) => b.count - a.count)
-      .slice(0, 10);
+      .slice(0, TOP_COUNT);
   };
 
+  if (group.attributes.length === 0) return null;
+
   return (
-    <Box p={2}>
-      <Accordion defaultExpanded>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          Top Rankings By Attribute
-        </AccordionSummary>
-        <AccordionDetails>
-          {group.attributes.map((attribute) => (
-            <Box key={attribute.id} pb={2}>
-              <AttributeTitle>{attribute.name}</AttributeTitle>
-              {getTopAttributes(attribute.id).map((attr, index) => (
-                <Box key={attr.attributeValue} pb={1}>
-                  <AttributeValue>
-                    {index + 1} - {attr.attributeValue} ({attr.count} items)
-                  </AttributeValue>
+    <SectionCard title="Most common">
+      {group.attributes.map((attribute) => {
+        const top = getTopAttributes(attribute.id);
+        const max = top[0]?.count ?? 0;
+        return (
+          <Box key={attribute.id} sx={{ "& + &": { mt: 2 } }}>
+            <Typography
+              component="h3"
+              variant="overline"
+              color="text.secondary"
+              sx={{ display: "block", lineHeight: 2 }}
+            >
+              {attribute.name}
+            </Typography>
+            {top.length === 0 && (
+              <Typography variant="body2" color="text.secondary">
+                No values yet.
+              </Typography>
+            )}
+            {top.map((attr) => (
+              <Box key={attr.attributeValue} sx={{ py: 0.5 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 1,
+                    fontSize: 14,
+                  }}
+                >
+                  <span>{attr.attributeValue}</span>
+                  <Typography variant="body2" color="text.secondary">
+                    {attr.count} {attr.count === 1 ? "item" : "items"}
+                  </Typography>
                 </Box>
-              ))}
-            </Box>
-          ))}
-        </AccordionDetails>
-      </Accordion>
-    </Box>
+                <LinearProgress
+                  variant="determinate"
+                  value={max ? (attr.count / max) * 100 : 0}
+                  aria-hidden="true"
+                  sx={{
+                    height: 6,
+                    borderRadius: 3,
+                    mt: 0.5,
+                    bgcolor: "#e3edf5",
+                  }}
+                />
+              </Box>
+            ))}
+          </Box>
+        );
+      })}
+    </SectionCard>
   );
 };
 

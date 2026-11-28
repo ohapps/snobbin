@@ -13,7 +13,9 @@ const getSortBy = (sortBy?: string): SQL => {
     case RankingItemSoryBy.DESCRIPTION:
       return asc(rankingItemsTable.description);
     case RankingItemSoryBy.RANKING:
-      return desc(rankingItemsTable.averageRanking);
+      // Postgres sorts NULLs first in DESC order; unranked items belong at the
+      // bottom of a leaderboard (matching the offline sort in dexie-repositories).
+      return sql`${rankingItemsTable.averageRanking} desc nulls last`;
     default:
       return desc(rankingItemsTable.createdDate);
   }

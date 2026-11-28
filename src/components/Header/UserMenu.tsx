@@ -18,13 +18,10 @@ export const NavLink = styled(Link)(({ theme }) => ({
   width: theme.spacing(12),
 }));
 
-export const Container = styled("div")(({ theme }) => ({
-  [theme.breakpoints.down("sm")]: {
-    display: "none",
-  },
-  [theme.breakpoints.up("sm")]: {
-    display: "block",
-  },
+// Shown at every size: on phones it is where Profile, Logout and Install live
+// now that the hamburger menu is replaced by header icons.
+export const Container = styled("div")(() => ({
+  display: "block",
 }));
 
 const UserMenu = ({ snob }: { snob: Snob }) => {

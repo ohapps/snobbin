@@ -8,13 +8,14 @@ export default function ProfileAvatar({
   imaageOverrideUrl,
 }: {
   snob: Snob;
-  size: "small" | "large";
+  size: "small" | "medium" | "large";
   imaageOverrideUrl?: string;
 }) {
-  const style =
-    size === "large"
-      ? { width: 120, height: 120, fontSize: "48px" }
-      : { width: 32, height: 32, fontSize: "12px" };
+  const style = {
+    small: { width: 32, height: 32, fontSize: "12px" },
+    medium: { width: 72, height: 72, fontSize: "28px" },
+    large: { width: 120, height: 120, fontSize: "48px" },
+  }[size];
 
   const fallbackText =
     snob.firstName && snob.lastName
