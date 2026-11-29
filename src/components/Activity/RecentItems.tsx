@@ -1,38 +1,76 @@
 "use client";
 
 import { RecentRankingItem } from "@/types/rankings";
-import { Typography, List, Box, styled } from "@mui/material";
+import { Box, Typography } from "@mui/material";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import Link from "next/link";
-import CardContainer from "../Card/CardContainer";
+import { AppRoutes } from "@/config/appRoutes";
+import SectionCard from "@/components/Card/SectionCard";
 
-const StyledLink = styled(Link)(({ theme }) => ({
-  padding: theme.spacing(1),
-  textDecoration: "none",
-  color: theme.palette.primary.main,
-}));
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-const SubText = styled(Box)(({ theme }) => ({
-  paddingLeft: theme.spacing(1),
-  fontStyle: "italic",
-}));
+/** "Today", "Yesterday", "3 days ago", else a short date. */
+const formatAdded = (date: Date) => {
+  const startOfDay = (d: Date) =>
+    new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((startOfDay(new Date()) - startOfDay(date)) / DAY_MS);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days} days ago`;
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+};
 
 const RecentItems = ({ recentItems }: { recentItems: RecentRankingItem[] }) => {
   return (
-    <CardContainer title="Recent Items">
-      {recentItems.length === 0 && (
-        <Typography sx={{ padding: 2 }}>No recent items</Typography>
+    <SectionCard title="Recently added">
+      {recentItems.length === 0 ? (
+        <Typography variant="body2" color="text.secondary">
+          Nothing new yet. Items added to your groups will show up here.
+        </Typography>
+      ) : (
+        <Box component="ul" sx={{ listStyle: "none", m: 0, mx: -2, p: 0 }}>
+          {recentItems.map((item) => (
+            <Box
+              component="li"
+              key={item.id}
+              sx={{ borderTop: "1px solid #edf3f8" }}
+            >
+              <Box
+                component={Link}
+                href={`${AppRoutes.GROUPS}/${item.groupId}`}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.5,
+                  px: 2,
+                  py: 1.25,
+                  color: "inherit",
+                  textDecoration: "none",
+                  "&:hover": { bgcolor: "#f7fbfe" },
+                }}
+              >
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography noWrap sx={{ fontWeight: 500 }}>
+                    {item.description}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" noWrap>
+                    <Box component="span" sx={{ color: "primary.main" }}>
+                      {item.groupName}
+                    </Box>
+                    {" · "}
+                    {formatAdded(item.createdDate)}
+                  </Typography>
+                </Box>
+                <ChevronRightIcon
+                  aria-hidden="true"
+                  sx={{ color: "#78909c", flex: "none" }}
+                />
+              </Box>
+            </Box>
+          ))}
+        </Box>
       )}
-      <List>
-        {recentItems.map((item) => (
-          <Box key={item.id} padding={1}>
-            <StyledLink href={`/groups/${item.groupId}`}>
-              {item.groupName} - {item.description}
-            </StyledLink>
-            <SubText>added {item.createdDate.toLocaleDateString()}</SubText>
-          </Box>
-        ))}
-      </List>
-    </CardContainer>
+    </SectionCard>
   );
 };
 

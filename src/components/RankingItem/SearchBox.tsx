@@ -8,8 +8,15 @@ import { useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
 import { SnobGroupSearchParams } from "@/types/snobGroup";
 
-const SearchTextField = styled(TextField)(({ theme }) => ({
-  background: theme.palette.common.white,
+// Soft pill on the white list surface.
+const SearchTextField = styled(TextField)(() => ({
+  "& .MuiOutlinedInput-root": {
+    borderRadius: 20,
+    backgroundColor: "#f3f8fc",
+  },
+  "& .MuiOutlinedInput-notchedOutline": {
+    borderColor: "transparent",
+  },
 }));
 
 const SearchBox = ({
@@ -68,6 +75,7 @@ const SearchBox = ({
     <SearchTextField
       id="item-search"
       placeholder="Search…"
+      inputProps={{ "aria-label": "Search items" }}
       fullWidth
       size="small"
       value={searchValue}
@@ -84,13 +92,17 @@ const SearchBox = ({
         ),
         endAdornment: (
           <InputAdornment position="end">
-            <IconButton onClick={handleClear} disabled={!searchValue}>
+            <IconButton
+              onClick={handleClear}
+              disabled={!searchValue}
+              aria-label="Clear search"
+              size="small"
+            >
               <ClearIcon />
             </IconButton>
           </InputAdornment>
         ),
       }}
-      sx={{ background: "white" }}
     />
   );
 };

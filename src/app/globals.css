@@ -17,3 +17,22 @@ body {
   text-transform: uppercase;
   margin: 8px;
 }
+
+/* Outlined pill used for "Change photo" on the profile page. */
+.profile_photo_button {
+  background: transparent;
+  color: #1976d2;
+  border: 1px solid rgba(25, 118, 210, 0.5);
+  border-radius: 20px;
+  height: 32px;
+  padding: 0 14px;
+  font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.profile_photo_button:hover {
+  background: rgba(25, 118, 210, 0.04);
+  border-color: #1976d2;
+}

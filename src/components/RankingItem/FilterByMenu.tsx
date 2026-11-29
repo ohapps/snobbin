@@ -3,7 +3,6 @@ import {
   Box,
   Button,
   FormControl,
-  IconButton,
   InputLabel,
   Menu,
   MenuItem,
@@ -13,6 +12,7 @@ import {
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import FilterListIcon from "@mui/icons-material/FilterList";
+import { pillButtonSx } from "./SortByMenu";
 import {
   SnobGroup,
   SnobGroupAttributeSummary,
@@ -84,11 +84,12 @@ const FilterByMenu = ({
 
   const open = Boolean(anchorEl);
 
-  const statusApplied = status && status !== filterDefaults.status ? 1 : 0;
-  const attributesApplied = Object.values(selectedAttributes).filter(
+  // Status has its own toggle in the toolbar (StatusToggle); this menu only
+  // counts attribute filters. `status` is still carried through apply/reset
+  // so the query keeps both in one update.
+  const filtersApplied = Object.values(selectedAttributes).filter(
     (val) => val && val !== "all",
   ).length;
-  const filtersApplied = statusApplied + attributesApplied;
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -144,17 +145,39 @@ const FilterByMenu = ({
 
   return (
     <Box display="flex" alignItems="center">
-      <IconButton
+      <Button
         id="filter-by-button"
+        variant="outlined"
+        startIcon={<FilterListIcon />}
+        aria-label={
+          filtersApplied > 0 ? `Filters, ${filtersApplied} active` : "Filters"
+        }
         aria-controls={open ? "filter-by-menu" : undefined}
         aria-haspopup="true"
         aria-expanded={open ? "true" : undefined}
         onClick={handleClick}
+        sx={{
+          ...pillButtonSx,
+          height: 34,
+          ...(filtersApplied > 0 && {
+            borderColor: "#ffb74d",
+            bgcolor: "#fff3e0",
+            color: "#5d3a00",
+          }),
+        }}
       >
-        <Badge badgeContent={filtersApplied} color="secondary">
-          <FilterListIcon />
-        </Badge>
-      </IconButton>
+        Filters
+        {filtersApplied > 0 && (
+          <Badge
+            badgeContent={filtersApplied}
+            color="secondary"
+            sx={{
+              ml: 1.5,
+              "& .MuiBadge-badge": { position: "static", transform: "none" },
+            }}
+          />
+        )}
+      </Button>
       <Menu
         id="filter-by-menu"
         anchorEl={anchorEl}
@@ -163,22 +186,6 @@ const FilterByMenu = ({
       >
         <FilterContainer>
           <HeaderText>Filter Options</HeaderText>
-          <FormControl fullWidth size="small" sx={{ mb: 2 }}>
-            <InputLabel id="status-filter-label">Status</InputLabel>
-            <Select
-              labelId="status-filter-label"
-              id="status-filter"
-              label="Status"
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-              }}
-            >
-              <MenuItem value={"all"}>All</MenuItem>
-              <MenuItem value={"ranked"}>Ranked</MenuItem>
-              <MenuItem value={"pending"}>Pending</MenuItem>
-            </Select>
-          </FormControl>
           {group.attributes.map((attribute) => {
             const options = getAttributeOptions(attribute.id);
             return (

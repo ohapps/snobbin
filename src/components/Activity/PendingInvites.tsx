@@ -1,9 +1,9 @@
 "use client";
 
 import { SnobGroupInvite } from "@/types/snobGroup";
-import { Typography, List } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import PendingInvite from "./PendingInvite";
-import CardContainer from "../Card/CardContainer";
+import SectionCard from "@/components/Card/SectionCard";
 
 const PendingInvites = ({
   invites,
@@ -14,16 +14,42 @@ const PendingInvites = ({
   readOnly?: boolean;
 }) => {
   return (
-    <CardContainer title="Pending Invites">
-      {invites.length === 0 && (
-        <Typography sx={{ padding: 2 }}>No pending invites</Typography>
+    <SectionCard
+      title="Invites"
+      action={
+        invites.length > 0 && (
+          <Typography variant="body2" color="text.secondary">
+            {invites.length} pending
+          </Typography>
+        )
+      }
+    >
+      {invites.length === 0 ? (
+        <Typography variant="body2" color="text.secondary">
+          No pending invites.
+        </Typography>
+      ) : (
+        <Box
+          component="ul"
+          sx={{
+            listStyle: "none",
+            m: 0,
+            p: 0,
+            display: "flex",
+            flexDirection: "column",
+            gap: 1,
+          }}
+        >
+          {invites.map((invite) => (
+            <PendingInvite
+              key={invite.id}
+              invite={invite}
+              readOnly={readOnly}
+            />
+          ))}
+        </Box>
       )}
-      <List>
-        {invites.map((invite) => (
-          <PendingInvite key={invite.id} invite={invite} readOnly={readOnly} />
-        ))}
-      </List>
-    </CardContainer>
+    </SectionCard>
   );
 };
 

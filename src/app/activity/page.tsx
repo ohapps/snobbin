@@ -1,4 +1,3 @@
-import PageContainer from "@/components/Page/PageContainer";
 import ActivityPageClient from "@/components/Activity/ActivityPageClient";
 import { getPendingInvites } from "@/server/utils/group/get-pending-invites";
 import { getRecentItems } from "@/server/utils/items/get-recent-items";
@@ -26,11 +25,7 @@ const Page = async () => {
     if (!OFFLINE_ENABLED) throw error;
   }
 
-  return (
-    <PageContainer>
-      <ActivityPageClient serverData={serverData} />
-    </PageContainer>
-  );
+  return <ActivityPageClient serverData={serverData} />;
 };
 
 export default Page;

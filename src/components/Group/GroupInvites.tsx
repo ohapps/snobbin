@@ -1,7 +1,4 @@
 import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
   Box,
   IconButton,
   TextField as MuiTextField,
@@ -11,7 +8,6 @@ import {
 import { useTransition } from "react";
 import SendIcon from "@mui/icons-material/Send";
 import { useSnackbar } from "notistack";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
   CreateSnobGroupInvite,
   CreateSnobGroupInviteSchema,
@@ -23,6 +19,7 @@ import { sendGroupInvite } from "@/server/actions/group/send-group-invite";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import ControlledTextField from "../Form/ControlledTextField";
+import SectionCard from "@/components/Card/SectionCard";
 
 export const Title = styled(Typography)(({ theme }) => ({
   fontWeight: theme.typography.fontWeightBold,
@@ -89,36 +86,48 @@ const GroupInvites = ({
         noValidate
         autoComplete="off"
       >
-        <Box p={2}>
-          <Accordion defaultExpanded>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              Pending Invites ({pendingInvites.length})
-            </AccordionSummary>
-            <AccordionDetails>
-              {pendingInvites.map((invite) => (
-                <GroupInviteItem
-                  key={invite.id}
-                  invite={invite}
-                  readOnly={readOnly}
-                />
-              ))}
-              {!readOnly && (
-                <ControlledTextField
-                  name="email"
-                  placeholder="enter email to invite"
-                  fullWidth
-                  InputProps={{
-                    endAdornment: (
-                      <IconButton type="submit" disabled={isPending}>
-                        <SendIcon />
-                      </IconButton>
-                    ),
-                  }}
-                />
-              )}
-            </AccordionDetails>
-          </Accordion>
-        </Box>
+        <SectionCard title="Invites">
+          {!readOnly && (
+            <ControlledTextField
+              name="email"
+              label="Invite by email"
+              placeholder="name@example.com"
+              fullWidth
+              size="small"
+              InputProps={{
+                endAdornment: (
+                  <IconButton
+                    type="submit"
+                    disabled={isPending}
+                    aria-label="Send invite"
+                    color="primary"
+                  >
+                    <SendIcon />
+                  </IconButton>
+                ),
+              }}
+            />
+          )}
+          <Text
+            variant="overline"
+            color="text.secondary"
+            sx={{ display: "block", mt: readOnly ? 0 : 1.5 }}
+          >
+            Pending ({pendingInvites.length})
+          </Text>
+          {pendingInvites.length === 0 && (
+            <Text variant="body2" color="text.secondary">
+              No pending invites.
+            </Text>
+          )}
+          {pendingInvites.map((invite) => (
+            <GroupInviteItem
+              key={invite.id}
+              invite={invite}
+              readOnly={readOnly}
+            />
+          ))}
+        </SectionCard>
       </form>
     </FormProvider>
   );

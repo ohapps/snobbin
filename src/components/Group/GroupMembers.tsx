@@ -1,18 +1,7 @@
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Typography,
-  styled,
-} from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { SnobGroup } from "@/types/snobGroup";
+import { Box, Divider, Typography } from "@mui/material";
+import { SnobGroup, SnobGroupRole } from "@/types/snobGroup";
+import SectionCard from "@/components/Card/SectionCard";
 import GroupMemberDetails from "./GroupMemberDetails";
-
-export const Text = styled(Typography)(({ theme }) => ({
-  padding: theme.spacing(1),
-}));
 
 const GroupMembers = ({
   group,
@@ -22,24 +11,33 @@ const GroupMembers = ({
   /** Offline read-only mode: hide member management. */
   readOnly?: boolean;
 }) => {
+  const disabled = group.members.filter(
+    (member) => member.role === SnobGroupRole.DISABLED,
+  ).length;
+  const active = group.members.length - disabled;
+
   return (
-    <Box p={2}>
-      <Accordion defaultExpanded>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          Group Members ({group.members.length})
-        </AccordionSummary>
-        <AccordionDetails>
-          {group.members.map((member) => (
+    <SectionCard
+      title="Members"
+      action={
+        <Typography variant="body2" color="text.secondary">
+          {active} active{disabled > 0 ? ` · ${disabled} disabled` : ""}
+        </Typography>
+      }
+    >
+      {group.members.map((member, index) => (
+        <Box key={member.snob.id}>
+          {index > 0 && <Divider sx={{ borderColor: "#edf3f8" }} />}
+          <Box sx={{ py: 0.5 }}>
             <GroupMemberDetails
-              key={member.snob.id}
               member={member}
               group={group}
               readOnly={readOnly}
             />
-          ))}
-        </AccordionDetails>
-      </Accordion>
-    </Box>
+          </Box>
+        </Box>
+      ))}
+    </SectionCard>
   );
 };
 

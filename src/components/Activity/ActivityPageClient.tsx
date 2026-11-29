@@ -89,15 +89,35 @@ const ActivityPageClient = ({
   // Offline means read-only even if cached server-rendered data is still shown.
   const readOnly = !online || source === "local";
 
+  const hasInvites = data.invites.length > 0;
+
   return (
-    <Grid container spacing={2} p={2}>
-      <Grid size={{ xs: 12, md: 6 }}>
-        <PendingInvites invites={data.invites} readOnly={readOnly} />
+    <>
+      <Typography
+        component="h1"
+        sx={{
+          fontSize: { xs: 22, sm: 26 },
+          fontWeight: 500,
+          mb: { xs: 1.5, sm: 2.5 },
+        }}
+      >
+        Activity
+      </Typography>
+      <Grid container spacing={{ xs: 1.5, sm: 2 }}>
+        {/* Invites need action, so phones show them first, and only when
+            there are some. Desktop keeps them in a side column. */}
+        <Grid
+          size={{ xs: 12, md: 4 }}
+          order={{ xs: 1, md: 2 }}
+          sx={{ display: { xs: hasInvites ? "block" : "none", md: "block" } }}
+        >
+          <PendingInvites invites={data.invites} readOnly={readOnly} />
+        </Grid>
+        <Grid size={{ xs: 12, md: 8 }} order={{ xs: 2, md: 1 }}>
+          <RecentItems recentItems={data.recentItems} />
+        </Grid>
       </Grid>
-      <Grid size={{ xs: 12, md: 6 }}>
-        <RecentItems recentItems={data.recentItems} />
-      </Grid>
-    </Grid>
+    </>
   );
 };
 

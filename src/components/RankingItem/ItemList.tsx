@@ -1,39 +1,31 @@
 "use client";
 
-import { PaginatedResults } from "@/types/rankings";
+import { PaginatedResults, RankingItemSoryBy } from "@/types/rankings";
 import {
   SnobGroup,
   SnobGroupAttributeSummary,
   SnobGroupSearchParams,
 } from "@/types/snobGroup";
-import { Box, styled, Typography } from "@mui/material";
-import Grid from "@mui/material/Grid2";
+import { Box, Paper, Typography } from "@mui/material";
 import SearchBox from "./SearchBox";
 import ItemListPage from "./ItemListPage";
 import { PagingNavigation } from "./PagingNavigation";
 import SortByMenu from "./SortByMenu";
 import NewItemButton from "./NewItemButton";
+import StatusToggle from "./StatusToggle";
 import { formatNumber } from "@/utils/format-number";
 import { useUpdateQueryParams } from "@/hooks/useUpdateQueryParams";
 import { useTransition } from "react";
 import LoadingPage from "../Page/LoadingPage";
-import GroupAvatar from "../Group/GroupAvatar";
 import FilterByMenu from "./FilterByMenu";
+import { surfaceSx } from "@/components/Card/SectionCard";
 
-const GroupAvatarContainer = styled(Box)(({ theme }) => ({
-  paddingRight: theme.spacing(2),
-  cursor: "pointer",
-  "&:hover": {
-    backgroundColor: theme.palette.action.hover,
-  },
-}));
+const dividerBorder = "1px solid #e3edf5";
 
 const ItemList = ({
   group,
   paginatedResults,
   attributeSummary,
-  hideGroupSummary,
-  setHideGroupSummary,
   searchParams,
   readOnly = false,
   onUpdateQuery,
@@ -41,8 +33,6 @@ const ItemList = ({
   group: SnobGroup;
   paginatedResults: PaginatedResults;
   attributeSummary: SnobGroupAttributeSummary[];
-  hideGroupSummary: boolean;
-  setHideGroupSummary: (hide: boolean) => void;
   searchParams: SnobGroupSearchParams;
   readOnly?: boolean;
   /**
@@ -64,54 +54,63 @@ const ItemList = ({
     });
   };
 
+  // Rank numbers only mean something on the "Highest rated" sort.
+  const page = parseInt(searchParams.page ?? "1", 10) || 1;
+  const rankOffset =
+    searchParams.sortBy === RankingItemSoryBy.RANKING
+      ? (page - 1) * paginatedResults.pageSize
+      : undefined;
+
   return (
-    <Box>
-      <Grid container>
-        <Grid
-          size={{ xs: 12 }}
-          paddingBottom={2}
-          display={"flex"}
-          alignItems={"center"}
-          justifyContent={"space-between"}
-        >
-          <Box>
-            <Typography variant="h5" display={"flex"} alignItems={"center"}>
-              {hideGroupSummary && (
-                <GroupAvatarContainer
-                  onClick={() => setHideGroupSummary(false)}
-                >
-                  <GroupAvatar group={group} size="small" />
-                </GroupAvatarContainer>
-              )}
-              {formatNumber(paginatedResults.total)} items
-            </Typography>
-          </Box>
-          <Box display={"flex"}>
-            <SortByMenu updateQuery={updateQuery} searchParams={searchParams} />
-            <FilterByMenu
-              group={group}
-              attributeSummary={attributeSummary}
-              updateQuery={updateQuery}
-              searchParams={searchParams}
-            />
-          </Box>
-        </Grid>
-        <Grid
-          size={{ xs: 12 }}
-          display={"flex"}
-          sx={{ justifyContent: { xs: "flex-start", md: "flex-end" } }}
-          paddingBottom={2}
-        >
+    <Paper elevation={0} sx={{ ...surfaceSx, overflow: "hidden" }}>
+      <Box
+        sx={{
+          p: { xs: 1.5, sm: 2 },
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 1.25,
+          alignItems: "center",
+          borderBottom: dividerBorder,
+        }}
+      >
+        <Box sx={{ flex: { xs: "1 1 140px", sm: "1 1 240px" }, minWidth: 0 }}>
           <SearchBox updateQuery={updateQuery} searchParams={searchParams} />
-          {!readOnly && <NewItemButton />}
-        </Grid>
-      </Grid>
+        </Box>
+        <SortByMenu updateQuery={updateQuery} searchParams={searchParams} />
+        {!readOnly && <NewItemButton />}
+      </Box>
+      <Box
+        sx={{
+          px: { xs: 1.5, sm: 2 },
+          py: 1.25,
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 1,
+          alignItems: "center",
+          borderBottom: dividerBorder,
+        }}
+      >
+        <StatusToggle updateQuery={updateQuery} searchParams={searchParams} />
+        {group.attributes.length > 0 && (
+          <FilterByMenu
+            group={group}
+            attributeSummary={attributeSummary}
+            updateQuery={updateQuery}
+            searchParams={searchParams}
+          />
+        )}
+        <Typography variant="body2" color="text.secondary" sx={{ ml: "auto" }}>
+          {formatNumber(paginatedResults.total)}{" "}
+          {paginatedResults.total === 1 ? "item" : "items"}
+        </Typography>
+      </Box>
       {loading ? (
         <LoadingPage fullHeight={false} />
       ) : (
         <ItemListPage
           group={group}
           items={paginatedResults.items}
+          rankOffset={rankOffset}
           readOnly={readOnly}
         />
       )}
@@ -120,7 +119,7 @@ const ItemList = ({
         updateQuery={updateQuery}
         searchParams={searchParams}
       />
-    </Box>
+    </Paper>
   );
 };
 

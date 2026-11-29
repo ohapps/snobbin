@@ -1,31 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Box,
-  Card,
-  CircularProgress,
-  Divider,
-  Typography,
-  styled,
-} from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import EditProfileForm from "@/components/Profile/EditProfileForm";
-import ProfileAvatar from "@/components/Profile/ProfileAvatar";
+import ProfileIdentity from "@/components/Profile/ProfileIdentity";
+import SectionCard from "@/components/Card/SectionCard";
 import { OFFLINE_ENABLED } from "@/config/offline";
 import { getLocalCurrentUser } from "@/data/local/repositories";
 import type { Snob } from "@/types/snob";
 import { useConnectivity } from "@/hooks/useConnectivity";
-
-const Container = styled(Card)(({ theme }) => ({
-  maxWidth: theme.breakpoints.values.sm,
-  marginTop: theme.spacing(2),
-  marginLeft: "auto",
-  marginRight: "auto",
-}));
-
-const Title = styled(Typography)(({ theme }) => ({
-  padding: theme.spacing(2),
-}));
 
 /**
  * Profile page. Online it is the editable form. Offline (or when the server
@@ -94,26 +77,16 @@ const ProfilePageClient = ({ serverSnob }: { serverSnob: Snob | null }) => {
   // while the server-rendered profile is still on screen.
   if (!online || source === "local") {
     return (
-      <Container>
-        <Title variant="h5">Profile</Title>
-        <Divider sx={{ mb: 2 }} />
-        <Box
-          padding={2}
-          display="flex"
-          flexDirection="column"
-          alignItems="center"
-          gap={1}
+      <SectionCard title="Your details">
+        <ProfileIdentity snob={snob} />
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ mt: 2, pt: 1.5, borderTop: "1px solid #edf3f8" }}
         >
-          <ProfileAvatar snob={snob} size="large" />
-          <Typography variant="h6">
-            {[snob.firstName, snob.lastName].filter(Boolean).join(" ") || "—"}
-          </Typography>
-          <Typography color="text.secondary">{snob.email}</Typography>
-          <Typography variant="caption" color="text.secondary">
-            Editing is unavailable offline.
-          </Typography>
-        </Box>
-      </Container>
+          Editing is unavailable offline.
+        </Typography>
+      </SectionCard>
     );
   }
 

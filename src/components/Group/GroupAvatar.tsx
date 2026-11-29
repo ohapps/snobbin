@@ -16,13 +16,15 @@ const GroupAvatar = ({
   imaageOverrideUrl,
 }: {
   group: SnobGroup;
-  size: "small" | "large";
+  size: "small" | "regular" | "medium" | "large";
   imaageOverrideUrl?: string;
 }) => {
-  const style =
-    size === "large"
-      ? { width: 120, height: 120, fontSize: "48px" }
-      : { width: 32, height: 32, fontSize: "12px" };
+  const style = {
+    small: { width: 32, height: 32, fontSize: "12px" },
+    regular: { width: 48, height: 48, fontSize: "18px" },
+    medium: { width: 64, height: 64, fontSize: "24px" },
+    large: { width: 120, height: 120, fontSize: "48px" },
+  }[size];
 
   const src = imaageOverrideUrl ?? group.pictureUrl ?? "";
 
