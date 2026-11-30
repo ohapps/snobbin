@@ -103,6 +103,11 @@ const AttributeRows = ({
           {renderRow(row, rows)}
         </Box>
       ))}
+      {expanded && rows.length > EXPANDED_COUNT && (
+        <Typography variant="body2" color="text.secondary" sx={{ pt: 0.5 }}>
+          {rows.length - EXPANDED_COUNT} more not shown
+        </Typography>
+      )}
       {rows.length > COLLAPSED_COUNT && (
         <Button
           size="small"
