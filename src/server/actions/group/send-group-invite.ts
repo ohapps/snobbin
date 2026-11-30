@@ -27,13 +27,16 @@ export const sendGroupInvite = async (
 
     await getGroupForCurrentUser(invite.groupId);
 
+    // Invites are looked up by lowercase email, so store them that way too.
+    const email = invite.email.toLowerCase();
+
     const invites = await db
       .select()
       .from(snobGroupInvitesTable)
       .where(
         and(
           eq(snobGroupInvitesTable.groupId, invite.groupId),
-          eq(snobGroupInvitesTable.email, invite.email.toLowerCase()),
+          eq(snobGroupInvitesTable.email, email),
           inArray(snobGroupInvitesTable.status, [
             GroupInviteStatus.PENDING,
             GroupInviteStatus.ACCEPTED,
@@ -53,7 +56,7 @@ export const sendGroupInvite = async (
     await db.insert(snobGroupInvitesTable).values({
       id: inviteId,
       groupId: invite.groupId,
-      email: invite.email,
+      email,
       status: GroupInviteStatus.PENDING,
     });
 
@@ -70,9 +73,16 @@ export const sendGroupInvite = async (
     } catch (emailError) {
       // Don't leave a pending invite behind if the email never went out,
       // otherwise retrying reports that the member already exists.
-      await db
-        .delete(snobGroupInvitesTable)
-        .where(eq(snobGroupInvitesTable.id, inviteId));
+      try {
+        await db
+          .delete(snobGroupInvitesTable)
+          .where(eq(snobGroupInvitesTable.id, inviteId));
+      } catch (rollbackError) {
+        console.error(
+          "error removing invite after failed email",
+          rollbackError,
+        );
+      }
       throw emailError;
     }
 
