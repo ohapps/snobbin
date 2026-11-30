@@ -204,18 +204,38 @@ export async function getLocalGroupAttributeSummaryDexie(
       .where("attributeId")
       .equals(attr.id)
       .toArray();
-    const valueSet = new Set(
-      values
-        .map((v) => v.attributeValue)
-        .filter((v): v is string => Boolean(v)),
-    );
-    for (const v of Array.from(valueSet)) {
+    const items = await db.items.bulkGet(values.map((v) => v.itemId));
+    const byValue = new Map<
+      string,
+      { count: number; rankedCount: number; total: number }
+    >();
+    values.forEach((v, i) => {
+      if (!v.attributeValue) return;
+      const entry = byValue.get(v.attributeValue) ?? {
+        count: 0,
+        rankedCount: 0,
+        total: 0,
+      };
+      entry.count += 1;
+      // Mirror the server: only ranked items count toward rating stats.
+      const item = items[i];
+      if (item?.ranked && item.averageRanking !== null) {
+        entry.rankedCount += 1;
+        entry.total += item.averageRanking;
+      }
+      byValue.set(v.attributeValue, entry);
+    });
+    byValue.forEach((entry, value) => {
       result.push({
         attributeId: attr.id,
-        attributeValue: v,
-        count: values.filter((x) => x.attributeValue === v).length,
+        attributeValue: value,
+        count: entry.count,
+        rankedCount: entry.rankedCount,
+        averageRanking: entry.rankedCount
+          ? entry.total / entry.rankedCount
+          : null,
       });
-    }
+    });
   }
   return result;
 }

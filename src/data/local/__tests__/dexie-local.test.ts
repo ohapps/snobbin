@@ -10,7 +10,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RankingItemSoryBy } from "@/types/rankings";
 // `vi.mock` below is hoisted above these imports, so they see the mock.
 import { currentDexieDb, resetDexieDb } from "../dexie-db";
-import { getLocalItems, getLocalGroupForCurrentUser } from "../repositories";
+import {
+  getLocalItems,
+  getLocalGroupForCurrentUser,
+  getLocalGroupAttributeSummary,
+} from "../repositories";
 import { syncGroupDexie } from "../dexie-sync";
 import type {
   ApiItem,
@@ -248,6 +252,53 @@ describe("getLocalItems (parity with server getItems)", () => {
         expect.objectContaining({ attributeId: STYLE, attributeValue: "IPA" }),
       ]),
     );
+  });
+});
+
+describe("getLocalGroupAttributeSummary", () => {
+  it("counts values and averages only ranked items' ratings", async () => {
+    await seed([
+      ...SAMPLE,
+      {
+        id: "e",
+        description: "Saison",
+        createdDate: day(4),
+        averageRanking: 4,
+        ranked: true,
+        attrs: { [BREWERY]: "Side Project" },
+      },
+      // Has an average but hasn't met rankingsRequired: excluded from ratings.
+      {
+        id: "f",
+        description: "Sour",
+        createdDate: day(5),
+        averageRanking: 1,
+        ranked: false,
+        attrs: { [BREWERY]: "Side Project" },
+      },
+    ]);
+    const summary = await getLocalGroupAttributeSummary(GROUP);
+    const brewery = (value: string) =>
+      summary.find(
+        (s) => s.attributeId === BREWERY && s.attributeValue === value,
+      );
+    expect(brewery("Side Project")).toEqual({
+      attributeId: BREWERY,
+      attributeValue: "Side Project",
+      count: 3,
+      rankedCount: 2,
+      averageRanking: 3.5,
+    });
+    expect(brewery("2nd Shift Brewery")).toMatchObject({
+      count: 1,
+      rankedCount: 1,
+      averageRanking: 4.5,
+    });
+    expect(brewery("Samuel Smith")).toMatchObject({
+      count: 1,
+      rankedCount: 0,
+      averageRanking: null,
+    });
   });
 });
 
