@@ -68,6 +68,10 @@ export type SnobGroupAttributeSummary = {
   attributeId: string;
   attributeValue: string;
   count: number;
+  /** Items with this value that have met the group's rankings-required bar. */
+  rankedCount: number;
+  /** Mean of those ranked items' average rankings; null when none are ranked. */
+  averageRanking: number | null;
 };
 
 export type SnobGroup = {
