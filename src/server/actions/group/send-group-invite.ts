@@ -12,7 +12,7 @@ import {
 } from "@/types/snobGroup";
 import { getGroupForCurrentUser } from "@/server/utils/group/get-group-for-current-user";
 import { logAndReturnError } from "@/server/utils/log-and-return-error";
-import { nodemailerMailgun } from "@/server/email/email";
+import { sendEmail } from "@/server/email/email";
 
 export const sendGroupInvite = async (
   invite: CreateSnobGroupInvite,
@@ -48,8 +48,10 @@ export const sendGroupInvite = async (
       };
     }
 
+    const inviteId = generateNewId();
+
     await db.insert(snobGroupInvitesTable).values({
-      id: generateNewId(),
+      id: inviteId,
       groupId: invite.groupId,
       email: invite.email,
       status: GroupInviteStatus.PENDING,
@@ -57,14 +59,22 @@ export const sendGroupInvite = async (
 
     const acceptLink = `${process.env.AUTH0_BASE_URL}/activity`;
 
-    await nodemailerMailgun.sendMail({
-      from: "noreply@ohapps.com",
-      to: invite.email,
-      subject: "You have been invited to join a group on Snobbin",
-      text: `You have been invited to join a group on Snobbin. Click the link below to accept the invite:\n\n${acceptLink}`,
-      html: `<p>You have been invited to join a group on Snobbin. Click the link below to accept the invite:</p>
-             <p><a href="${acceptLink}">Accept Invite</a></p>`,
-    });
+    try {
+      await sendEmail({
+        to: invite.email,
+        subject: "You have been invited to join a group on Snobbin",
+        text: `You have been invited to join a group on Snobbin. Click the link below to accept the invite:\n\n${acceptLink}`,
+        html: `<p>You have been invited to join a group on Snobbin. Click the link below to accept the invite:</p>
+               <p><a href="${acceptLink}">Accept Invite</a></p>`,
+      });
+    } catch (emailError) {
+      // Don't leave a pending invite behind if the email never went out,
+      // otherwise retrying reports that the member already exists.
+      await db
+        .delete(snobGroupInvitesTable)
+        .where(eq(snobGroupInvitesTable.id, inviteId));
+      throw emailError;
+    }
 
     return { success: true };
   } catch (error) {
