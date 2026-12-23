@@ -94,6 +94,15 @@ const serwist = new Serwist({
   skipWaiting: true,
   clientsClaim: true,
   runtimeCaching: [
+    // Public group pages (and their in-app navigation data) are never cached:
+    // a saved copy would keep opening after the link is turned off. Must stay
+    // first, before the rules that cache pages.
+    {
+      matcher: ({ url }) =>
+        url.origin === self.location.origin && url.pathname.startsWith("/p/"),
+      handler: new NetworkOnly(),
+    },
+
     {
       matcher: ({ request, url }) =>
         request.mode === "navigate" && url.origin === self.location.origin,

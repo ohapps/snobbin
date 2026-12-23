@@ -4,6 +4,7 @@ import {
   AvatarGroup,
   Box,
   Button,
+  Chip,
   Paper,
   Tab,
   Tabs,
@@ -11,12 +12,14 @@ import {
 } from "@mui/material";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import { SnobGroup, SnobGroupRole } from "@/types/snobGroup";
+import type { GroupShare } from "@/types/share";
 import useCurrentGroupMember from "@/hooks/useCurrentGroupMember";
 import ProfileAvatar from "@/components/Profile/ProfileAvatar";
 import { surfaceSx } from "@/components/Card/SectionCard";
 import GroupAvatar from "./GroupAvatar";
 import GroupCardMenu from "./GroupCardMenu";
 import GroupDescription from "./GroupDescription";
+import ShareGroupButton from "./ShareGroupButton";
 
 export type GroupTab = "items" | "members" | "stats";
 
@@ -33,11 +36,14 @@ const smUp = { display: { xs: "none", sm: "flex" } } as const;
  */
 const GroupHeader = ({
   group,
+  share = null,
   tab,
   onTabChange,
   readOnly = false,
 }: {
   group: SnobGroup;
+  /** Public link, or null when the group is private. */
+  share?: GroupShare | null;
   tab: GroupTab;
   onTabChange: (tab: GroupTab) => void;
   readOnly?: boolean;
@@ -94,7 +100,21 @@ const GroupHeader = ({
             />
           </Typography>
         </Box>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: { xs: 0.5, sm: 1.5 },
+          }}
+        >
+          {share && (
+            <Chip
+              label="Public"
+              size="small"
+              color="primary"
+              variant="outlined"
+            />
+          )}
           <AvatarGroup
             max={5}
             aria-label={`${activeMembers.length} members`}
@@ -117,6 +137,10 @@ const GroupHeader = ({
             >
               Invite
             </Button>
+          )}
+          {/* Admins can share any group; members, once it is public. */}
+          {!readOnly && (isAdmin || share) && (
+            <ShareGroupButton group={group} share={share} isAdmin={isAdmin} />
           )}
           {!readOnly && isAdmin && <GroupCardMenu group={group} />}
         </Box>

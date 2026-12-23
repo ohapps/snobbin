@@ -4,8 +4,6 @@ import localFont from "next/font/local";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v14-appRouter";
 import "./globals.css";
 import AppInitializer from "@/initializers/AppInitializer";
-import PageContainer from "@/components/Page/PageContainer";
-import TopHeader from "@/components/Header/TopHeader";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -50,10 +48,7 @@ export default function RootLayout({
             Without it Emotion writes <style> tags next to each component,
             which don't exist on the client and break hydration. */}
         <AppRouterCacheProvider>
-          <AppInitializer>
-            <TopHeader />
-            <PageContainer>{children}</PageContainer>
-          </AppInitializer>
+          <AppInitializer>{children}</AppInitializer>
         </AppRouterCacheProvider>
       </body>
     </html>

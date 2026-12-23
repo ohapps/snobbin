@@ -32,7 +32,6 @@ npx drizzle-kit migrate
 
 ## Tasks
 
-- Add public groups
 - Add tests
 - Add logging library
 - Setup Github pipeline
@@ -41,6 +40,22 @@ npx drizzle-kit migrate
 - Review types to see if we can consolidate Zod, Drizzle and other types
 - Add Auth0 production keys
 - Add Google Analytics
+
+## Public Groups
+
+Group admins can turn on a public link with the Share button on the group page.
+Anyone with the link (`/p/<token>`) can view and search the group without
+logging in. They see items and overall ratings only, never individual ratings,
+notes or members. Admins can also list a group on the Activity page, where
+everyone signed in can find it. Resetting or turning off the link takes effect
+immediately.
+
+- Pages that require a login live in `src/app/(app)/`; anything outside that
+  folder is public.
+- Everything sent to visitors is listed field by field in
+  `src/server/utils/share/to-public-group.ts`.
+- The app has no rate limiting of its own. Limit requests to `/p/` at the
+  reverse proxy or host.
 
 ## Schema
 

@@ -1,6 +1,6 @@
 import { SnobGroup } from "@/types/snobGroup";
 
-export const getGroupInitials = (group: SnobGroup) => {
+export const getGroupInitials = (group: Pick<SnobGroup, "name">) => {
   if (group.name) {
     const words = group.name.split(" ");
     return (

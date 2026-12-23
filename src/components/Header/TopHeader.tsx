@@ -10,7 +10,7 @@ export const TopHeader = async () => {
   try {
     snob = await getCurrentUser();
   } catch (error) {
-    // Normally unreachable (LoginCheck redirects first), but never let an
+    // Normally unreachable (AuthInitializer redirects first), but never let an
     // expired session crash the layout.
     redirectIfNoSession(error);
     throw error;

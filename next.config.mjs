@@ -28,8 +28,8 @@ const withSerwist = withSerwistInit({
   //
   //  - `.map`                    : not emitted to `.next/static` (Serwist default).
   //  - `manifest*.js`            : Serwist default.
-  //  - `app-build-manifest.json` : served via the app router, so the auth guard
-  //    redirects it (307 → /api/auth/login) instead of returning 200.
+  //  - `app-build-manifest.json` : served via the app router, which has no such
+  //    page, so it never returns 200.
   exclude: [/\.map$/, /^manifest.*\.js$/, /app-build-manifest\.json$/],
 });
 

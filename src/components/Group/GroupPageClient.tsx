@@ -174,6 +174,7 @@ const GroupPageClient = ({
         group={data.group}
         paginatedResults={data.paginatedResults}
         attributeSummary={data.attributeSummary}
+        share={data.share}
         searchParams={effectiveSearchParams}
         readOnly={readOnly}
         onUpdateQuery={readOnly ? onUpdateQuery : undefined}

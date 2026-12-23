@@ -15,7 +15,7 @@ const GroupAvatar = ({
   size,
   imaageOverrideUrl,
 }: {
-  group: SnobGroup;
+  group: Pick<SnobGroup, "name" | "pictureUrl">;
   size: "small" | "regular" | "medium" | "large";
   imaageOverrideUrl?: string;
 }) => {

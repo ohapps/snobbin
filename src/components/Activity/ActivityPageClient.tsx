@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import PendingInvites from "@/components/Activity/PendingInvites";
+import PublishedGroups from "@/components/Activity/PublishedGroups";
 import RecentItems from "@/components/Activity/RecentItems";
 import { OFFLINE_ENABLED } from "@/config/offline";
 import {
@@ -11,12 +12,15 @@ import {
   getLocalRecentItems,
 } from "@/data/local/repositories";
 import type { RecentRankingItem } from "@/types/rankings";
+import type { PublishedGroup } from "@/types/share";
 import type { SnobGroupInvite } from "@/types/snobGroup";
 import { useConnectivity } from "@/hooks/useConnectivity";
 
 interface ActivityData {
   invites: SnobGroupInvite[];
   recentItems: RecentRankingItem[];
+  /** Not mirrored, so absent offline. */
+  publishedGroups?: PublishedGroup[];
 }
 
 /**
@@ -113,8 +117,20 @@ const ActivityPageClient = ({
         >
           <PendingInvites invites={data.invites} readOnly={readOnly} />
         </Grid>
-        <Grid size={{ xs: 12, md: 8 }} order={{ xs: 2, md: 1 }}>
+        <Grid
+          size={{ xs: 12, md: 8 }}
+          order={{ xs: 2, md: 1 }}
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: { xs: 1.5, sm: 2 },
+          }}
+        >
           <RecentItems recentItems={data.recentItems} />
+          {/* Public pages aren't available offline. */}
+          {!readOnly && data.publishedGroups && (
+            <PublishedGroups groups={data.publishedGroups} />
+          )}
         </Grid>
       </Grid>
     </>

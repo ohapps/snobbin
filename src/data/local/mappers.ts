@@ -9,7 +9,7 @@ import type { SnobGroupSearchParams } from "@/types/snobGroup";
 
 /**
  * Extracts `attr_<attributeId>=<value>` entries from the search params, matching
- * how `app/groups/[groupId]/page.tsx` builds `attributeFilters` server-side.
+ * how `app/(app)/groups/[groupId]/page.tsx` builds `attributeFilters` server-side.
  */
 export function parseAttributeFilters(
   searchParams: SnobGroupSearchParams,

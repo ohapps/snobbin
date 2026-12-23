@@ -8,6 +8,7 @@ const ItemListPage = ({
   items,
   rankOffset,
   readOnly = false,
+  publicView = false,
 }: {
   group: SnobGroup;
   items: RankingItem[];
@@ -15,6 +16,8 @@ const ItemListPage = ({
   rankOffset?: number;
   /** Offline read-only mode: hide per-item write actions. */
   readOnly?: boolean;
+  /** Shared group seen by a visitor: overall ratings only. */
+  publicView?: boolean;
 }) => {
   if (items.length === 0) {
     return (
@@ -38,6 +41,7 @@ const ItemListPage = ({
           }
           showRankColumn={rankOffset !== undefined}
           readOnly={readOnly}
+          publicView={publicView}
         />
       ))}
     </Box>

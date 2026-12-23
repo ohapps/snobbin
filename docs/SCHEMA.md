@@ -45,6 +45,17 @@ group_id UUID FK >- SnobGroups.id
 email text
 status text
 
+SnobGroupShares
+-
+# A row means anyone with the link can view the group.
+# published_at set means it is also listed on Activity.
+group_id PK UUID FK - SnobGroups.id
+token text UNIQUE
+published_at NULL timestamp
+created_by NULL text FK >- Snobs.id
+created_date timestamp
+updated_date timestamp
+
 RankingItems
 -
 id PK UUID

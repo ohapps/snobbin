@@ -7,6 +7,7 @@ import type {
   SnobGroupAttributeSummary,
   SnobGroupSearchParams,
 } from "@/types/snobGroup";
+import type { GroupShare } from "@/types/share";
 import { OFFLINE_ENABLED } from "@/config/offline";
 import {
   getLocalGroupAttributeSummary,
@@ -20,6 +21,8 @@ export interface GroupPageData {
   group: SnobGroup;
   paginatedResults: PaginatedResults;
   attributeSummary: SnobGroupAttributeSummary[];
+  /** Public link, or null when private. Not mirrored, so absent offline. */
+  share?: GroupShare | null;
 }
 
 export type GroupDataSource = "server" | "local";

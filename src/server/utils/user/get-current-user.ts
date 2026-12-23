@@ -39,7 +39,7 @@ export const getCurrentUser = async (): Promise<Snob> => {
  * For a page's catch block: sends the user to log in when the error is a
  * missing session, and returns otherwise.
  *
- * Full page loads are already redirected by `LoginCheck` in the root layout,
+ * Full page loads are already redirected by `AuthInitializer` in the `(app)` layout,
  * but client-side navigations only re-render the page, so without this an
  * expired session fell through to the offline (read-only) fallback instead of
  * the login screen.

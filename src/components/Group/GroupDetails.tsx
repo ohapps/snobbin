@@ -10,6 +10,7 @@ import {
   SnobGroupAttributeSummary,
   SnobGroupSearchParams,
 } from "@/types/snobGroup";
+import type { GroupShare } from "@/types/share";
 import ItemList from "@/components/RankingItem/ItemList";
 import { useGroupEvents } from "@/hooks/useGroupEvents";
 import GroupHeader, { GroupTab } from "./GroupHeader";
@@ -23,6 +24,7 @@ interface Props {
   group: SnobGroup;
   paginatedResults: PaginatedResults;
   attributeSummary: SnobGroupAttributeSummary[];
+  share?: GroupShare | null;
   searchParams: SnobGroupSearchParams;
   /** When true, write affordances are hidden (offline read-only mode). */
   readOnly?: boolean;
@@ -34,6 +36,7 @@ const GroupDetails = ({
   group,
   paginatedResults,
   attributeSummary,
+  share,
   searchParams,
   readOnly = false,
   onUpdateQuery,
@@ -58,6 +61,7 @@ const GroupDetails = ({
     <>
       <GroupHeader
         group={group}
+        share={share}
         tab={tab}
         onTabChange={setTab}
         readOnly={readOnly}

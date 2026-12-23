@@ -2,6 +2,7 @@ import { getItems } from "@/server/utils/items/get-items";
 import { getGroupForCurrentUser } from "@/server/utils/group/get-group-for-current-user";
 import { updateLastGroup } from "@/server/utils/user/update-last-group";
 import { getGroupAttributeSummary } from "@/server/utils/group/get-group-attribute-summary";
+import { getGroupShare } from "@/server/utils/share/get-group-share";
 import { SnobGroupSearchParams } from "@/types/snobGroup";
 import GroupPageClient from "@/components/Group/GroupPageClient";
 import { OFFLINE_ENABLED } from "@/config/offline";
@@ -25,6 +26,8 @@ const fetchServerData = async (
   const group = await getGroupForCurrentUser(groupId);
   await updateLastGroup(group);
   const attributeSummary = await getGroupAttributeSummary(group);
+  // Safe to load: getGroupForCurrentUser above throws for non-members.
+  const share = await getGroupShare(groupId);
 
   const attributeFilters: Record<string, string> = {};
   Object.entries(searchParams).forEach(([key, value]) => {
@@ -43,7 +46,7 @@ const fetchServerData = async (
     attributeFilters,
   );
 
-  return { group, paginatedResults, attributeSummary };
+  return { group, paginatedResults, attributeSummary, share };
 };
 
 const GroupPage = async ({
