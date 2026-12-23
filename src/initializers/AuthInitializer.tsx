@@ -1,10 +1,10 @@
 import { checkForNewUser } from "@/server/utils/user/check-for-new-user";
 import { getSession } from "@auth0/nextjs-auth0";
-import { UserProvider } from "@auth0/nextjs-auth0/client";
 import { redirect } from "next/navigation";
 import { OFFLINE_ENABLED } from "@/config/offline";
 
-const LoginCheck = async ({ children }: { children: React.ReactNode }) => {
+/** Sends anyone without a session to log in. Used by `app/(app)/layout.tsx`. */
+const AuthInitializer = async ({ children }: { children: React.ReactNode }) => {
   let session = null;
 
   try {
@@ -31,14 +31,6 @@ const LoginCheck = async ({ children }: { children: React.ReactNode }) => {
   }
 
   return <>{children}</>;
-};
-
-const AuthInitializer = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <UserProvider>
-      <LoginCheck>{children}</LoginCheck>
-    </UserProvider>
-  );
 };
 
 export default AuthInitializer;

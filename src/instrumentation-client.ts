@@ -4,10 +4,17 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { SENTRY_ENABLED } from "@/config/sentry";
+import { scrubOptions } from "@/config/sentry-scrub";
+
+// Visitors to a shared group aren't users of the app: don't record them.
+const isPublicPage = window.location.pathname.startsWith("/p/");
 
 Sentry.init({
   // Off when running locally; see src/config/sentry.ts.
   enabled: SENTRY_ENABLED,
+
+  // Keep public group links out of reports; see src/config/sentry-scrub.ts.
+  ...scrubOptions,
 
   // An expired or missing login session is expected, not a bug; the app sends
   // the user to log in. See NoSessionError in get-current-user.ts.
@@ -16,7 +23,7 @@ Sentry.init({
   dsn: "https://1f0cbaed963eb1c3aaa9f6cdc04810df@o348873.ingest.us.sentry.io/4512127734448128",
 
   // Add optional integrations for additional features
-  integrations: [Sentry.replayIntegration()],
+  integrations: isPublicPage ? [] : [Sentry.replayIntegration()],
 
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
   tracesSampleRate: 1,

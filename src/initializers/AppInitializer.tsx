@@ -1,27 +1,21 @@
+import { UserProvider } from "@auth0/nextjs-auth0/client";
 import AlertInitializer from "./AlertInitializer";
-import AuthInitializer from "./AuthInitializer";
 import JotaiInitializer from "./JotaiInitializer";
-import { PwaProvider } from "./PwaInitializer";
 import ThemeInitializer from "./ThemeInitializer";
-import OfflineIdentitySync from "@/components/Offline/OfflineIdentitySync";
-import OfflineReconnect from "@/components/Offline/OfflineReconnect";
-import OfflineBootstrapInitializer from "./OfflineBootstrapInitializer";
 
+/**
+ * Providers every page needs, public ones included. Login and offline support
+ * are added by `app/(app)/layout.tsx`. `UserProvider` doesn't require a login;
+ * it only makes the user available when there is one.
+ */
 const AppInitializer = ({ children }: { children: React.ReactNode }) => {
   return (
     <ThemeInitializer>
-      <AuthInitializer>
+      <UserProvider>
         <JotaiInitializer>
-          <AlertInitializer>
-            <PwaProvider>
-              <OfflineIdentitySync />
-              <OfflineReconnect />
-              <OfflineBootstrapInitializer />
-              {children}
-            </PwaProvider>
-          </AlertInitializer>
+          <AlertInitializer>{children}</AlertInitializer>
         </JotaiInitializer>
-      </AuthInitializer>
+      </UserProvider>
     </ThemeInitializer>
   );
 };

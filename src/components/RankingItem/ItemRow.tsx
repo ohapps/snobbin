@@ -37,6 +37,7 @@ const ItemRow = ({
   rank,
   showRankColumn,
   readOnly = false,
+  publicView = false,
 }: {
   group: SnobGroup;
   item: RankingItem;
@@ -44,6 +45,11 @@ const ItemRow = ({
   showRankColumn: boolean;
   /** Offline read-only mode: no edit/copy/delete menu or ranking form. */
   readOnly?: boolean;
+  /**
+   * Shared group seen by a visitor: overall rating only. `item.rankings` and
+   * `group.members` are empty then, so nothing derived from them is shown.
+   */
+  publicView?: boolean;
 }) => {
   const [expanded, setExpanded] = useState(false);
   const groupMember = useCurrentGroupMember(group);
@@ -73,7 +79,7 @@ const ItemRow = ({
 
   // Your own score is in the expanded view; the row only flags items you
   // still need to rank.
-  const notRankedByYou = !myRanking && (
+  const notRankedByYou = !publicView && !myRanking && (
     <Box component="span" sx={{ color: YOUR_TURN, fontWeight: 500 }}>
       Not ranked by you
     </Box>
@@ -171,11 +177,13 @@ const ItemRow = ({
               size="small"
             />
           )}
-          <Typography variant="caption" color="text.secondary">
-            {notRankedByYou}
-            {notRankedByYou && " · "}
-            {item.rankings.length} of {activeMembers} ranked
-          </Typography>
+          {!publicView && (
+            <Typography variant="caption" color="text.secondary">
+              {notRankedByYou}
+              {notRankedByYou && " · "}
+              {item.rankings.length} of {activeMembers} ranked
+            </Typography>
+          )}
         </Box>
         <Box
           component="span"
@@ -261,17 +269,19 @@ const ItemRow = ({
               </Box>
               {!readOnly && <ItemCardMenu item={item} canEdit={canEdit} />}
             </Box>
-            <Box
-              sx={{
-                mt: 2,
-                p: 2,
-                bgcolor: "common.white",
-                borderRadius: 2,
-                border: "1px solid #e3edf5",
-              }}
-            >
-              <ItemRankings group={group} item={item} readOnly={readOnly} />
-            </Box>
+            {!publicView && (
+              <Box
+                sx={{
+                  mt: 2,
+                  p: 2,
+                  bgcolor: "common.white",
+                  borderRadius: 2,
+                  border: "1px solid #e3edf5",
+                }}
+              >
+                <ItemRankings group={group} item={item} readOnly={readOnly} />
+              </Box>
+            )}
           </Box>
         </Box>
       </Collapse>

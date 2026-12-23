@@ -1,5 +1,6 @@
 import {
   boolean,
+  index,
   numeric,
   pgTable,
   text,
@@ -56,6 +57,29 @@ export const snobGroupInvitesTable = pgTable("snob_group_invites", {
 export type InsertSnobGroupInvites = typeof snobGroupInvitesTable.$inferInsert;
 export type SelectSnobGroupInvites = typeof snobGroupInvitesTable.$inferSelect;
 
+/**
+ * Public access to a group. At most one row per group:
+ *  - no row: private;
+ *  - a row: anyone with the link (`/p/<token>`) can view the group;
+ *  - a row with `publishedAt`: also listed on the Activity page.
+ *
+ * Kept out of `snob_groups` on purpose: that table's columns are sent to the
+ * browser wherever a group is loaded, which would include the token.
+ */
+export const snobGroupSharesTable = pgTable("snob_group_shares", {
+  groupId: uuid("group_id")
+    .primaryKey()
+    .references(() => snobGroupsTable.id, { onDelete: "cascade" }),
+  token: text("token").notNull().unique(),
+  publishedAt: timestamp("published_at"),
+  createdBy: text("created_by").references(() => snobsTable.id),
+  createdDate: timestamp("created_date").notNull().defaultNow(),
+  updatedDate: timestamp("updated_date").notNull().defaultNow(),
+});
+
+export type InsertSnobGroupShare = typeof snobGroupSharesTable.$inferInsert;
+export type SelectSnobGroupShare = typeof snobGroupSharesTable.$inferSelect;
+
 export const snobGroupAttributesTable = pgTable("snob_group_attributes", {
   id: uuid("id").primaryKey(),
   groupId: uuid("group_id")
@@ -69,35 +93,47 @@ export type InsertSnobGroupAttributes =
 export type SelectSnobGroupAttributes =
   typeof snobGroupAttributesTable.$inferSelect;
 
-export const rankingItemsTable = pgTable("ranking_items", {
-  id: uuid("id").primaryKey(),
-  groupId: uuid("group_id")
-    .notNull()
-    .references(() => snobGroupsTable.id),
-  description: text("description").notNull(),
-  ranked: boolean("ranked").notNull(),
-  averageRanking: numeric("average_ranking"),
-  imageId: text("image_id"),
-  imageUrl: text("image_url"),
-  createdDate: timestamp("created_date").notNull().defaultNow(),
-  updatedDate: timestamp("updated_date").notNull().defaultNow(),
-  createdBy: text("created_by").references(() => snobsTable.id),
-  updatedBy: text("updated_by").references(() => snobsTable.id),
-});
+export const rankingItemsTable = pgTable(
+  "ranking_items",
+  {
+    id: uuid("id").primaryKey(),
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => snobGroupsTable.id),
+    description: text("description").notNull(),
+    ranked: boolean("ranked").notNull(),
+    averageRanking: numeric("average_ranking"),
+    imageId: text("image_id"),
+    imageUrl: text("image_url"),
+    createdDate: timestamp("created_date").notNull().defaultNow(),
+    updatedDate: timestamp("updated_date").notNull().defaultNow(),
+    createdBy: text("created_by").references(() => snobsTable.id),
+    updatedBy: text("updated_by").references(() => snobsTable.id),
+  },
+  (table) => ({
+    groupIdIdx: index("ranking_items_group_id_idx").on(table.groupId),
+  }),
+);
 
 export type InsertRankingItems = typeof rankingItemsTable.$inferInsert;
 export type SelectRankingItems = typeof rankingItemsTable.$inferSelect;
 
-export const rankingItemAttributesTable = pgTable("ranking_item_attributes", {
-  id: uuid("id").primaryKey(),
-  itemId: uuid("item_id")
-    .notNull()
-    .references(() => rankingItemsTable.id, { onDelete: "cascade" }),
-  attributeId: uuid("attribute_id")
-    .notNull()
-    .references(() => snobGroupAttributesTable.id, { onDelete: "cascade" }),
-  attributeValue: text("attribute_value").notNull(),
-});
+export const rankingItemAttributesTable = pgTable(
+  "ranking_item_attributes",
+  {
+    id: uuid("id").primaryKey(),
+    itemId: uuid("item_id")
+      .notNull()
+      .references(() => rankingItemsTable.id, { onDelete: "cascade" }),
+    attributeId: uuid("attribute_id")
+      .notNull()
+      .references(() => snobGroupAttributesTable.id, { onDelete: "cascade" }),
+    attributeValue: text("attribute_value").notNull(),
+  },
+  (table) => ({
+    itemIdIdx: index("ranking_item_attributes_item_id_idx").on(table.itemId),
+  }),
+);
 
 export type InsertRankingItemAttributes =
   typeof rankingItemAttributesTable.$inferInsert;

@@ -4,10 +4,14 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { SENTRY_ENABLED } from "@/config/sentry";
+import { scrubOptions } from "@/config/sentry-scrub";
 
 Sentry.init({
   // Off when running locally; see src/config/sentry.ts.
   enabled: SENTRY_ENABLED,
+
+  // Keep public group links out of reports; see src/config/sentry-scrub.ts.
+  ...scrubOptions,
 
   // An expired or missing login session is expected, not a bug; the app sends
   // the user to log in. See NoSessionError in get-current-user.ts.

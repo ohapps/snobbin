@@ -28,6 +28,7 @@ const ItemList = ({
   attributeSummary,
   searchParams,
   readOnly = false,
+  publicView = false,
   onUpdateQuery,
 }: {
   group: SnobGroup;
@@ -35,6 +36,8 @@ const ItemList = ({
   attributeSummary: SnobGroupAttributeSummary[];
   searchParams: SnobGroupSearchParams;
   readOnly?: boolean;
+  /** Shared group seen by a visitor: overall ratings only. */
+  publicView?: boolean;
   /**
    * Offline override: when present, query changes are handled locally instead of
    * via a router navigation (which needs the server). See GroupPageClient.
@@ -112,6 +115,7 @@ const ItemList = ({
           items={paginatedResults.items}
           rankOffset={rankOffset}
           readOnly={readOnly}
+          publicView={publicView}
         />
       )}
       <PagingNavigation
